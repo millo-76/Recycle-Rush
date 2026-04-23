@@ -1,0 +1,36 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.env/
+.venv/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# VS Code / IDE
+.vscode/
+.idea/
+
+# Pygame specific (optional saves/assets)
+*.save
+*.sav
+
+# Test / coverage
+.coverage
+htmlcov/
+
+# OneDrive temp (since you're using it)
+~$*
