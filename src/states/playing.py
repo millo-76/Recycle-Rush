@@ -1,9 +1,12 @@
 import pygame
 
 from core.constants import (
+    BACKGROUND,
     BLACK,
     DIFFICULTY_TICK_FRAMES,
     HEIGHT,
+    HUD_BORDER,
+    HUD_PANEL,
     ITEM_FALL_SPEED,
     ITEM_SPEED_STEP,
     MAX_ITEM_FALL_SPEED,
@@ -15,7 +18,6 @@ from core.constants import (
     STARTING_LIVES,
     TRASH_LIFE_PENALTY,
     TRASH_SCORE,
-    WHITE,
 )
 from entities.player import Player
 from systems.spawner import Spawner
@@ -58,21 +60,18 @@ class PlayingState:
 
             if item.rect.colliderect(self.player.rect):
                 if item.item_type == "recycle":
-                    self.score += RECYCLE_SCORE
+                    self.on_recycle_catch(item)
                 else:
-                    self.score += TRASH_SCORE
-                    self.lives -= TRASH_LIFE_PENALTY
-
-                self.items.remove(item)
+                    self.on_trash_hit(item)
 
                 if self.lives <= 0:
-                    self.game.change_state("game_over", final_score=self.score)
+                    return
 
             elif item.is_off_screen(HEIGHT):
-                self.items.remove(item)
-
                 if item.item_type == "recycle":
-                    self.score += MISS_RECYCLE_SCORE
+                    self.on_recycle_miss(item)
+                else:
+                    self.on_trash_miss(item)
 
     def _update_difficulty(self) -> None:
         if self.frame_count % DIFFICULTY_TICK_FRAMES == 0:
@@ -85,18 +84,44 @@ class PlayingState:
                 MIN_SPAWN_INTERVAL_FRAMES,
             )
 
+    def get_level(self) -> int:
+        return 1 + (self.frame_count // DIFFICULTY_TICK_FRAMES)
+
     def draw(self, screen: pygame.Surface) -> None:
-        screen.fill(WHITE)
+        screen.fill(BACKGROUND)
 
         self.player.draw(screen)
 
         for item in self.items:
             item.draw(screen)
 
+        hud_rect = pygame.Rect(10, 10, 220, 110)
+        pygame.draw.rect(screen, HUD_PANEL, hud_rect, border_radius=10)
+        pygame.draw.rect(screen, HUD_BORDER, hud_rect, width=2, border_radius=10)
+
         score_text = self.font.render(f"Score: {self.score}", True, BLACK)
         lives_text = self.font.render(f"Lives: {self.lives}", True, BLACK)
-        speed_text = self.font.render(f"Speed: {self.item_speed:.1f}", True, BLACK)
+        level_text = self.font.render(f"Level: {self.get_level()}", True, BLACK)
 
-        screen.blit(score_text, (10, 10))
-        screen.blit(lives_text, (10, 45))
-        screen.blit(speed_text, (10, 80))
+        screen.blit(score_text, (25, 20))
+        screen.blit(lives_text, (25, 50))
+        screen.blit(level_text, (25, 80))
+
+    def on_recycle_catch(self, item) -> None:
+        self.score += RECYCLE_SCORE
+        self.items.remove(item)
+
+    def on_trash_hit(self, item) -> None:
+        self.score += TRASH_SCORE
+        self.lives -= TRASH_LIFE_PENALTY
+        self.items.remove(item)
+
+        if self.lives <= 0:
+            self.game.change_state("game_over", final_score=self.score)
+
+    def on_recycle_miss(self, item) -> None:
+        self.score += MISS_RECYCLE_SCORE
+        self.items.remove(item)
+
+    def on_trash_miss(self, item) -> None:
+        self.items.remove(item)

@@ -1,6 +1,6 @@
 import pygame
 
-from core.constants import BLACK, HEIGHT, RED, WHITE, WIDTH
+from core.constants import BACKGROUND, BLACK, HEIGHT, RED, WARNING_RED, WHITE, WIDTH
 
 
 class GameOverState:
@@ -25,19 +25,19 @@ class GameOverState:
         pass
 
     def draw(self, screen: pygame.Surface) -> None:
-        screen.fill(WHITE)
+        screen.fill(BACKGROUND)
 
-        game_over_text = self.title_font.render("Game Over", True, RED)
+        game_over_text = self.title_font.render("Game Over", True, WARNING_RED)
         score_text = self.text_font.render(f"Final Score: {self.final_score}", True, BLACK)
-        restart_text = self.small_font.render("Press R to Restart", True, BLACK)
+        retry_text = self.small_font.render("Press R to Restart", True, BLACK)
         title_text = self.small_font.render("Press T for Title Screen", True, BLACK)
 
-        game_over_rect = game_over_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 80))
-        score_rect = score_text.get_rect(center=(WIDTH // 2, HEIGHT // 2))
-        restart_rect = restart_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 50))
-        title_rect = title_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 85))
+        game_over_rect = game_over_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 90))
+        score_rect = score_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 20))
+        retry_rect = retry_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 40))
+        title_rect = title_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 75))
 
         screen.blit(game_over_text, game_over_rect)
         screen.blit(score_text, score_rect)
-        screen.blit(restart_text, restart_rect)
+        screen.blit(retry_text, retry_rect)
         screen.blit(title_text, title_rect)
