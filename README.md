@@ -1,32 +1,35 @@
-# Recycle Rush 2.0
+# Recycle Rush
 
-Recycle Rush 2.0 is a fast-paced arcade game built with Python and Pygame.
-Players move a recycling truck left and right to catch recyclable items, avoid trash, and survive as the game speeds up over time.
+A fast-paced arcade game built with Python and Pygame. Move a recycling truck left and right to catch recyclable items, dodge trash, and survive as the game ramps up in speed and intensity.
 
-This project was designed as a clean, modular game architecture exercise with clear state management, reusable systems, and asset-driven entities.
+## Gameplay
 
-## Gameplay Overview
-
-- Catch recyclable items to gain points.
-- Catching trash reduces both score and lives.
-- Missing recyclables applies a small score penalty.
-- Difficulty increases automatically as item speed rises and spawn intervals shrink.
-- The run ends when lives reach zero.
+- Catch **recyclable items** to earn points
+- Catching **trash** costs you a life and docks points
+- **Missing a recyclable** applies a small score penalty
+- Every `300` frames item speed increases and spawn intervals shrink
+- The run ends when you run out of lives
 
 ## Controls
 
-- Left Arrow: Move left
-- Right Arrow: Move right
-- Space (Title Screen): Start game
-- R (Game Over): Restart run
-- T (Game Over): Return to title screen
+| Key | Action |
+|-----|--------|
+| `←` / `→` | Move truck |
+| `Enter` / `Space` | Start game (title screen) |
+| `Esc` | Quit to game over (during play) |
+| `R` | Restart (game over screen) |
+| `T` | Return to title (game over screen) |
+| `Esc` | Quit game (game over screen) |
 
-## Scoring and Rules
+## Scoring
 
-- Recyclable caught: +10
-- Trash caught: -5 and lose 1 life
-- Recyclable missed: -2
-- Starting lives: 3
+| Event | Points |
+|-------|--------|
+| Recyclable caught | +10 |
+| Recyclable missed | −2 |
+| Trash caught | −5 and −1 life |
+
+Starting lives: **3**
 
 ## Tech Stack
 
@@ -37,51 +40,54 @@ This project was designed as a clean, modular game architecture exercise with cl
 
 ```text
 src/
-	main.py               # Entry point
-	core/
-		game.py             # Main game loop and state switching
-		constants.py        # Shared game configuration
-		assets.py           # Image loading and scaling
-	entities/
-		player.py           # Player movement and rendering
-		falling_item.py     # Falling item behavior
-	states/
-		title_screen.py     # Title UI state
-		playing.py          # Core gameplay state
-		game_over.py        # End screen state
-	systems/
-		spawner.py          # Item spawn timing and randomization
+├── main.py                  # Entry point
+├── core/
+│   ├── game.py              # Main loop and state switching
+│   ├── constants.py         # All shared config, sizes, and colors
+│   ├── fonts.py             # Centralized font loader
+│   ├── assets.py            # Asset registry and scaling helpers
+│   ├── asset_loader.py      # Low-level image/sound loading
+│   └── config.py            # Environment/path configuration
+├── entities/
+│   ├── player.py            # Player movement and rendering
+│   └── falling_item.py      # Falling item physics and rendering
+├── states/
+│   ├── splash.py            # Splash / welcome screen
+│   ├── title_screen.py      # Title and menu UI
+│   ├── playing.py           # Core gameplay state
+│   └── game_over.py         # End screen with score display
+├── systems/
+│   ├── spawner.py           # Item spawn timing and randomization
+│   ├── collision.py         # Collision detection helpers
+│   ├── scoring.py           # Score calculation logic
+│   └── difficulty.py        # Difficulty scaling logic
+└── assets/
+    ├── images/              # Sprites, backgrounds, branding, screens
+    └── sounds/              # Sound effects and music
+tests/                       # Test suite (in progress)
 ```
 
 ## Run Locally
 
-1. Create and activate a virtual environment (recommended).
-2. Install dependencies:
-
 ```bash
+# 1. Create and activate a virtual environment
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+
+# 2. Install dependencies
 pip install -r requirements.txt
-```
 
-3. Start the game:
-
-```bash
+# 3. Launch the game
 python src/main.py
 ```
 
-## Design Notes
+## Architecture Notes
 
-- State-driven flow keeps title, gameplay, and game-over behavior isolated.
-- Constants centralize tuning values for easier balancing.
-- Entity and system separation keeps logic maintainable and extensible.
-- Asset scaling ensures consistent visuals regardless of source image size.
-
-## Future Improvements
-
-- Add sound effects and music controls.
-- Add persistent high-score tracking.
-- Introduce combo multipliers and special item types.
-- Expand test coverage for gameplay systems.
+- **State machine** — `Game.change_state()` swaps between `splash`, `title`, `playing`, and `game_over` cleanly with no shared mutable state leaking across screens.
+- **Centralized constants** — all tuning values (speeds, sizes, scores, colors) live in `core/constants.py` so balancing requires edits in one place.
+- **Shared fonts** — `core/fonts.py` loads all fonts once at startup and exposes them via `game.fonts[...]`; no state creates its own font objects.
+- **Entity / system split** — entities own their own rendering and physics; systems handle cross-cutting concerns like spawning, collision, and scoring.
 
 ## Author
 
-Built by Marja as a portfolio project focused on Python game development fundamentals and clean code structure.
+Built by Marja as a portfolio project focused on Python game architecture and clean, maintainable code.

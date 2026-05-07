@@ -1,15 +1,22 @@
 from pathlib import Path
 import pygame
 
-from core.constants import ITEM_SIZE, PLAYER_HEIGHT, PLAYER_WIDTH
+from core.constants import (
+    HEIGHT,
+    ITEM_SIZE,
+    PLAYER_HEIGHT,
+    PLAYER_WIDTH,
+    WIDTH,
+)
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 IMAGE_DIR = BASE_DIR / "assets" / "images"
 
 
-def load_image(filename: str) -> pygame.Surface:
-    return pygame.image.load(IMAGE_DIR / filename).convert_alpha()
+def load_image(relative_path: str) -> pygame.Surface:
+    path = IMAGE_DIR / relative_path
+    return pygame.image.load(path).convert_alpha()
 
 
 def scale_to_fit(image: pygame.Surface, max_size: tuple[int, int]) -> pygame.Surface:
@@ -24,9 +31,52 @@ def scale_to_fit(image: pygame.Surface, max_size: tuple[int, int]) -> pygame.Sur
     return pygame.transform.smoothscale(image, (new_width, new_height))
 
 
+def scale_to_fill(image: pygame.Surface, size: tuple[int, int]) -> pygame.Surface:
+    return pygame.transform.smoothscale(image, size)
+
+
 def load_assets() -> dict[str, pygame.Surface]:
     return {
-        "player": scale_to_fit(load_image("player.png"), (PLAYER_WIDTH, PLAYER_HEIGHT)),
-        "recycle": scale_to_fit(load_image("recycle.png"), (ITEM_SIZE, ITEM_SIZE)),
-        "trash": scale_to_fit(load_image("trash.png"), (ITEM_SIZE, ITEM_SIZE)),
+        # Branding
+        "full_logo": scale_to_fit(
+            load_image("branding/full_logo.png"),
+            (420, 260),
+        ),
+        "e_logo": scale_to_fit(
+            load_image("branding/e_logo.PNG"),
+            (48, 48),
+        ),
+
+        "e_logo_large": scale_to_fit(
+            load_image("branding/e_logo.png"),
+            (120, 120),
+        ),
+
+        # Screens
+        "welcome_screen": scale_to_fill(
+            load_image("screens/welcome_screen.png"),
+            (WIDTH, HEIGHT),
+        ),
+
+        # Backgrounds
+        "gameplay_background": scale_to_fill(
+            load_image("backgrounds/gameplay_background.png"),
+            (WIDTH, HEIGHT),
+        ),
+
+        # Player
+        "player": scale_to_fit(
+            load_image("player/truck_player.png"),
+            (PLAYER_WIDTH, PLAYER_HEIGHT),
+        ),
+
+        # Items
+        "recycle": scale_to_fit(
+            load_image("items/recycle.png"),
+            (ITEM_SIZE, ITEM_SIZE),
+        ),
+        "trash": scale_to_fit(
+            load_image("items/trash.png"),
+            (ITEM_SIZE, ITEM_SIZE),
+        ),
     }

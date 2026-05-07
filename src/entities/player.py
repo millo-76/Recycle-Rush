@@ -1,18 +1,36 @@
 import pygame
 
-from core.constants import HEIGHT, PLAYER_HEIGHT, PLAYER_SPEED, PLAYER_WIDTH, WIDTH
+from core.constants import (
+    HEIGHT,
+    PLAYER_HEIGHT,
+    PLAYER_HITBOX_SHRINK_X,
+    PLAYER_HITBOX_SHRINK_Y,
+    PLAYER_SPEED,
+    PLAYER_START_Y_OFFSET,
+    PLAYER_WIDTH,
+    WIDTH,
+)
 
 
 class Player:
     def __init__(self, image: pygame.Surface) -> None:
+        self.image = image
+
         self.rect = pygame.Rect(
             WIDTH // 2 - PLAYER_WIDTH // 2,
-            HEIGHT - 60,
+            HEIGHT - PLAYER_START_Y_OFFSET,
             PLAYER_WIDTH,
             PLAYER_HEIGHT,
         )
+
         self.speed = PLAYER_SPEED
-        self.image = image
+
+    @property
+    def hitbox(self) -> pygame.Rect:
+        return self.rect.inflate(
+            -PLAYER_HITBOX_SHRINK_X,
+            -PLAYER_HITBOX_SHRINK_Y,
+        )
 
     def update(self, keys: pygame.key.ScancodeWrapper) -> None:
         if keys[pygame.K_LEFT] and self.rect.left > 0:

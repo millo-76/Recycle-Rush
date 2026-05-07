@@ -1,7 +1,6 @@
 import pygame
 
 from core.constants import (
-    BACKGROUND,
     BLACK,
     DIFFICULTY_TICK_FRAMES,
     HEIGHT,
@@ -18,6 +17,7 @@ from core.constants import (
     STARTING_LIVES,
     TRASH_LIFE_PENALTY,
     TRASH_SCORE,
+    BACKGROUND
 )
 from entities.player import Player
 from systems.spawner import Spawner
@@ -31,7 +31,7 @@ class PlayingState:
         self.items = []
         self.score = 0
         self.lives = STARTING_LIVES
-        self.font = pygame.font.SysFont("arial", 28)
+        self.font = self.game.fonts["body"]
 
         self.item_speed = ITEM_FALL_SPEED
         self.spawn_interval = SPAWN_INTERVAL_FRAMES
@@ -58,7 +58,7 @@ class PlayingState:
         for item in self.items[:]:
             item.update()
 
-            if item.rect.colliderect(self.player.rect):
+            if item.rect.colliderect(self.player.hitbox):
                 if item.item_type == "recycle":
                     self.on_recycle_catch(item)
                 else:
@@ -89,23 +89,26 @@ class PlayingState:
 
     def draw(self, screen: pygame.Surface) -> None:
         screen.fill(BACKGROUND)
+        screen.blit(self.game.assets["gameplay_background"], (0, 0))
 
         self.player.draw(screen)
 
         for item in self.items:
             item.draw(screen)
 
-        hud_rect = pygame.Rect(10, 10, 220, 110)
+        hud_rect = pygame.Rect(10, 10, 220, 140)
         pygame.draw.rect(screen, HUD_PANEL, hud_rect, border_radius=10)
         pygame.draw.rect(screen, HUD_BORDER, hud_rect, width=2, border_radius=10)
 
         score_text = self.font.render(f"Score: {self.score}", True, BLACK)
         lives_text = self.font.render(f"Lives: {self.lives}", True, BLACK)
         level_text = self.font.render(f"Level: {self.get_level()}", True, BLACK)
+        quit_text = self.font.render("Press ESC to Quit", True, BLACK)
 
         screen.blit(score_text, (25, 20))
         screen.blit(lives_text, (25, 50))
         screen.blit(level_text, (25, 80))
+        screen.blit(quit_text, (25, 110))
 
     def on_recycle_catch(self, item) -> None:
         self.score += RECYCLE_SCORE
@@ -125,3 +128,7 @@ class PlayingState:
 
     def on_trash_miss(self, item) -> None:
         self.items.remove(item)
+
+    def handle_event(self, event: pygame.event.Event) -> None:
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            self.game.change_state("game_over", final_score=self.score)

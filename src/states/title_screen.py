@@ -1,19 +1,23 @@
 import pygame
 
-from core.constants import BACKGROUND, BLACK, GREEN, HEIGHT, TITLE_GREEN, WHITE, WIDTH
+from core.constants import BACKGROUND, BLACK, TITLE_GREEN, WHITE, WIDTH
 
 
 class TitleState:
     def __init__(self, game) -> None:
         self.game = game
-        self.title_font = pygame.font.SysFont("arial", 52, bold=True)
-        self.text_font = pygame.font.SysFont("arial", 28)
-        self.small_font = pygame.font.SysFont("arial", 22)
+        self.title_font = self.game.fonts["title"]
+        self.menu_font = self.game.fonts["menu"]
+        self.small_font = self.game.fonts["small"]
 
     def handle_event(self, event: pygame.event.Event) -> None:
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_SPACE:
                 self.game.change_state("playing")
+            if event.key == pygame.K_RETURN:
+                self.game.change_state("playing")
+            elif event.key == pygame.K_ESCAPE:
+                self.game.running = False
 
     def handle_input(self) -> None:
         pass
@@ -24,17 +28,22 @@ class TitleState:
     def draw(self, screen: pygame.Surface) -> None:
         screen.fill(BACKGROUND)
 
-        title_text = self.title_font.render("Recycle Rush 2.0", True, TITLE_GREEN)
-        subtitle_text = self.small_font.render("Catch recycling. Avoid trash.", True, BLACK)
-        prompt_text = self.text_font.render("Press SPACE to Start", True, BLACK)
-        controls_text = self.small_font.render("Move with LEFT and RIGHT arrows", True, BLACK)
+        logo = self.game.assets["full_logo"]
+        logo_rect = logo.get_rect(center=(WIDTH // 2, 165))
+        screen.blit(logo, logo_rect)
 
-        title_rect = title_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 100))
-        subtitle_rect = subtitle_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 45))
-        prompt_rect = prompt_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 20))
-        controls_rect = controls_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 65))
+        menu_pannel = pygame.Rect(WIDTH // 2 - 180, 330, 360, 170)
+        pygame.draw.rect(screen, WHITE, menu_pannel, border_radius=18)
+        pygame.draw.rect(screen, TITLE_GREEN, menu_pannel, width=3, border_radius=18)
 
-        screen.blit(title_text, title_rect)
-        screen.blit(subtitle_text, subtitle_rect)
-        screen.blit(prompt_text, prompt_rect)
-        screen.blit(controls_text, controls_rect)
+        start_text = self.menu_font.render("Press ENTER to Start", True, BLACK)
+        space_text = self.small_font.render("or Press SPACE to Start", True, BLACK)
+        quit_text = self.small_font.render("ESC to Quit", True, BLACK)
+
+        start_rect = start_text.get_rect(center=(WIDTH // 2, 375))
+        space_rect = space_text.get_rect(center=(WIDTH // 2, 420))
+        quit_rect = quit_text.get_rect(center=(WIDTH // 2, 455))
+
+        screen.blit(start_text, start_rect)
+        screen.blit(space_text, space_rect)
+        screen.blit(quit_text, quit_rect)

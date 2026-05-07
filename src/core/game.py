@@ -3,9 +3,11 @@ import pygame
 
 from core.assets import load_assets
 from core.constants import FPS, HEIGHT, TITLE, WIDTH
+from core.fonts import load_fonts
 from states.game_over import GameOverState
 from states.playing import PlayingState
 from states.title_screen import TitleState
+from states.splash import SplashState
 
 
 class Game:
@@ -16,10 +18,14 @@ class Game:
         self.clock = pygame.time.Clock()
         self.running = True
         self.assets = load_assets()
-        self.state = TitleState(self)
+        self.fonts = load_fonts()
+        pygame.display.set_icon(self.assets["e_logo"])
+        self.state = SplashState(self)
 
     def change_state(self, state_name: str, **kwargs) -> None:
-        if state_name == "title":
+        if state_name == "splash":
+            self.state = SplashState(self)
+        elif state_name == "title":
             self.state = TitleState(self)
         elif state_name == "playing":
             self.state = PlayingState(self)
