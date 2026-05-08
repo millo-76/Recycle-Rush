@@ -17,10 +17,17 @@ from core.constants import (
     STARTING_LIVES,
     TRASH_LIFE_PENALTY,
     TRASH_SCORE,
-    BACKGROUND
+    BACKGROUND,
+    DAMAGE_FLASH_DURATION,
+    SCREEN_SHAKE_DURATION,
+    SCREEN_SHAKE_AMOUNT,
+    GREEN_TEXT,
+    RED_TEXT,
+    WIDTH
 )
 from entities.player import Player
 from systems.spawner import Spawner
+from entities.floating_text import FloatingText
 
 
 class PlayingState:
@@ -32,10 +39,12 @@ class PlayingState:
         self.score = 0
         self.lives = STARTING_LIVES
         self.font = self.game.fonts["body"]
-
         self.item_speed = ITEM_FALL_SPEED
         self.spawn_interval = SPAWN_INTERVAL_FRAMES
         self.frame_count = 0
+        self.floating_texts = []
+        self.flash_timer = 0
+        self.shake_timer = 0
 
     def handle_event(self, event: pygame.event.Event) -> None:
         pass
@@ -73,6 +82,17 @@ class PlayingState:
                 else:
                     self.on_trash_miss(item)
 
+        for text in self.floating_texts[:]:
+            text.update()
+            if text.is_expired():
+                self.floating_texts.remove(text)
+        
+        if self.flash_timer > 0:
+            self.flash_timer -= 1
+
+        if self.shake_timer > 0:
+            self.shake_timer -= 1
+
     def _update_difficulty(self) -> None:
         if self.frame_count % DIFFICULTY_TICK_FRAMES == 0:
             self.item_speed = min(
@@ -96,6 +116,9 @@ class PlayingState:
         for item in self.items:
             item.draw(screen)
 
+        for text in self.floating_texts:
+            text.draw(screen)
+
         hud_rect = pygame.Rect(10, 10, 220, 140)
         pygame.draw.rect(screen, HUD_PANEL, hud_rect, border_radius=10)
         pygame.draw.rect(screen, HUD_BORDER, hud_rect, width=2, border_radius=10)
@@ -110,13 +133,32 @@ class PlayingState:
         screen.blit(level_text, (25, 80))
         screen.blit(quit_text, (25, 110))
 
+        if self.flash_timer > 0:
+            flash = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+            alpha = int(120 * (self.flash_timer / DAMAGE_FLASH_DURATION))
+            flash.fill((255, 0, 0, alpha))
+            screen.blit(flash, (0, 0))
+
+        if self.shake_timer > 0:
+            shake_x = SCREEN_SHAKE_AMOUNT * (self.shake_timer / SCREEN_SHAKE_DURATION)
+            shake_y = SCREEN_SHAKE_AMOUNT * (self.shake_timer / SCREEN_SHAKE_DURATION)
+            offset_x = int(shake_x * (-1 if self.frame_count % 2 == 0 else 1))
+            offset_y = int(shake_y * (-1 if self.frame_count % 2 == 0 else 1))
+            screen.blit(screen, (offset_x, offset_y))
+
     def on_recycle_catch(self, item) -> None:
         self.score += RECYCLE_SCORE
+        self.add_floating_text("+10", item.rect.center, GREEN_TEXT)
         self.items.remove(item)
 
     def on_trash_hit(self, item) -> None:
         self.score += TRASH_SCORE
         self.lives -= TRASH_LIFE_PENALTY
+
+        self.add_floating_text("-5", item.rect.center, RED_TEXT)
+        self.flash_timer = DAMAGE_FLASH_DURATION
+        self.shake_timer = SCREEN_SHAKE_DURATION
+
         self.items.remove(item)
 
         if self.lives <= 0:
@@ -124,6 +166,7 @@ class PlayingState:
 
     def on_recycle_miss(self, item) -> None:
         self.score += MISS_RECYCLE_SCORE
+        self.add_floating_text("-2", item.rect.center, RED_TEXT)
         self.items.remove(item)
 
     def on_trash_miss(self, item) -> None:
@@ -132,3 +175,18 @@ class PlayingState:
     def handle_event(self, event: pygame.event.Event) -> None:
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             self.game.change_state("game_over", final_score=self.score)
+
+    def add_floating_text(
+        self,
+        text: str,
+        position: tuple[int, int],
+        color: tuple[int, int, int]
+    ) -> None:
+        self.floating_texts.append(
+            FloatingText(
+                text=text,
+                position=position,
+                color=color,
+                font=self.game.fonts["small"]
+            )
+        )
