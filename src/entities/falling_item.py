@@ -1,7 +1,18 @@
 import pygame
 
-from core.constants import ITEM_SIZE
+from core.constants import (
+    BONUS_ITEM_SIZE,
+    ITEM_SIZE,
+    ONE_UP_ITEM_SIZE,
+)
 
+def get_item_size(item_type: str) -> int:
+    if item_type == "bonus":
+        return BONUS_ITEM_SIZE
+    elif item_type == "one_up":
+        return ONE_UP_ITEM_SIZE
+    else:
+        return ITEM_SIZE
 
 class FallingItem:
     def __init__(
@@ -13,7 +24,10 @@ class FallingItem:
         speed: float,
     ) -> None:
         self.item_type = item_type
-        self.rect = pygame.Rect(x, y, ITEM_SIZE, ITEM_SIZE)
+
+        size = get_item_size(item_type)
+
+        self.rect = pygame.Rect(x, y, size, size)
         self.speed = speed
         self.image = image
         self.y_pos = float(y)
@@ -28,3 +42,4 @@ class FallingItem:
 
     def is_off_screen(self, screen_height: int) -> bool:
         return self.rect.y > screen_height
+    

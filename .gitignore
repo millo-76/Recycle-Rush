@@ -34,3 +34,6 @@ htmlcov/
 
 # OneDrive temp (since you're using it)
 ~$*
+
+# Ignore any other files you don't want to track, like local settings, secrets, etc.
+highscore.json

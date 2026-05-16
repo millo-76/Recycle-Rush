@@ -2,8 +2,10 @@ from pathlib import Path
 import pygame
 
 from core.constants import (
+    BONUS_ITEM_SIZE,
     HEIGHT,
     ITEM_SIZE,
+    ONE_UP_ITEM_SIZE,
     PLAYER_HEIGHT,
     PLAYER_WIDTH,
     WIDTH,
@@ -78,5 +80,13 @@ def load_assets() -> dict[str, pygame.Surface]:
         "trash": scale_to_fit(
             load_image("items/trash.png"),
             (ITEM_SIZE, ITEM_SIZE),
+        ),
+        "bonus": scale_to_fit(
+            load_image("items/bonus.png"),
+            (BONUS_ITEM_SIZE, BONUS_ITEM_SIZE),
+        ),
+        "one_up": scale_to_fit(
+            load_image("items/one_up.png"),
+            (ONE_UP_ITEM_SIZE, ONE_UP_ITEM_SIZE),
         ),
     }

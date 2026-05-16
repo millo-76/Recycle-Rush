@@ -4,6 +4,7 @@ import pygame
 from core.assets import load_assets
 from core.constants import FPS, HEIGHT, TITLE, WIDTH
 from core.fonts import load_fonts
+from core.high_score import load_high_score
 from states.game_over import GameOverState
 from states.playing import PlayingState
 from states.title_screen import TitleState
@@ -21,7 +22,7 @@ class Game:
         self.fonts = load_fonts()
         pygame.display.set_icon(self.assets["e_logo"])
         self.state = SplashState(self)
-
+        self.high_score = load_high_score()
     def change_state(self, state_name: str, **kwargs) -> None:
         if state_name == "splash":
             self.state = SplashState(self)
