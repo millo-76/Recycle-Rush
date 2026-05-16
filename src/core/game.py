@@ -32,7 +32,8 @@ class Game:
             self.state = PlayingState(self)
         elif state_name == "game_over":
             final_score = kwargs.get("final_score", 0)
-            self.state = GameOverState(self, final_score)
+            final_level = kwargs.get("final_level", 1)
+            self.state = GameOverState(self, final_score, final_level)
 
     def _handle_events(self) -> None:
         for event in pygame.event.get():

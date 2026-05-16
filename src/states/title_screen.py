@@ -20,10 +20,12 @@ class TitleState:
                 self.game.running = False
 
     def handle_input(self) -> None:
-        pass
+        # Title actions are handled in key events via handle_event.
+        return None
 
     def update(self) -> None:
-        pass
+        # The title screen has no frame-based simulation updates.
+        return None
 
     def draw(self, screen: pygame.Surface) -> None:
         screen.fill(BACKGROUND)

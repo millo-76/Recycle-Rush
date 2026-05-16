@@ -12,10 +12,12 @@ class SplashState:
             self.game.change_state("title")
 
     def handle_input(self) -> None:
-        pass
+        # Splash interactions are handled in events via handle_event.
+        return None
 
     def update(self) -> None:
-        pass
+        # The splash screen is static until input transitions state.
+        return None
 
     def draw(self, screen: pygame.Surface) -> None:
         screen.fill(BLACK)

@@ -15,10 +15,14 @@ from core.constants import (
     HUD_PANEL,
     ITEM_FALL_SPEED,
     ITEM_SPEED_STEP,
+    LEVEL_BASE_ITEM_COUNT,
+    LEVEL_ITEM_GROWTH_RATE,
     MAX_ITEM_FALL_SPEED,
+    MAX_PLAYER_SPEED,
     MIN_SPAWN_INTERVAL_FRAMES,
     MISS_RECYCLE_SCORE,
     ONE_UP_LIFE_AMOUNT,
+    PLAYER_SPEED_STEP,
     RECYCLE_SCORE,
     RED_TEXT,
     SCREEN_SHAKE_AMOUNT,
@@ -53,65 +57,102 @@ class PlayingState:
         self.floating_texts = []
         self.flash_timer = 0
         self.shake_timer = 0
-        self.last_one_up_level = 0
         self.combo = 0
         self.combo_multiplier = 1
+        self.level = 1
+        self.items_spawned_this_level = 0
+        self.items_needed_for_next_level = LEVEL_BASE_ITEM_COUNT
+        self.bonus_spawned_this_level = False
+        self.one_up_spawned_this_level = False
 
     def handle_event(self, event: pygame.event.Event) -> None:
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-            self.game.change_state("game_over", final_score=self.score)
+            self.game.change_state("game_over", final_score=self.score, final_level=self.level)
 
     def handle_input(self) -> None:
         keys = pygame.key.get_pressed()
         self.player.update(keys)
 
+    def get_level(self) -> int:
+        return self.level
+
     def update(self) -> None:
         self.frame_count += 1
-        self._update_difficulty()
+        self._spawn_item_if_ready()
 
-        current_level = self.get_level()
-        allow_one_up = current_level > self.last_one_up_level
+        if self._update_items() or self.lives <= 0:
+            return
+
+        self._update_floating_texts()
+        self._update_effect_timers()
+
+    def _spawn_item_if_ready(self) -> None:
+        allow_bonus = not self.bonus_spawned_this_level
+        allow_one_up = not self.one_up_spawned_this_level
 
         new_item = self.spawner.update(
             spawn_interval=self.spawn_interval,
             item_speed=self.item_speed,
+            allow_bonus=allow_bonus,
             allow_one_up=allow_one_up,
         )
 
-        if new_item:
-            if new_item.item_type == "one_up":
-                self.last_one_up_level = current_level
-            self.items.append(new_item)
+        if not new_item:
+            return
 
+        self.items_spawned_this_level += 1
+
+        if new_item.item_type == "bonus":
+            self.bonus_spawned_this_level = True
+
+        if new_item.item_type == "one_up":
+            self.one_up_spawned_this_level = True
+
+        self.items.append(new_item)
+
+        if self.items_spawned_this_level >= self.items_needed_for_next_level:
+            self.start_next_level()
+
+    def _update_items(self) -> bool:
         for item in self.items[:]:
             item.update()
 
             if item.rect.colliderect(self.player.hitbox):
-                if item.item_type == "recycle":
-                    self.on_recycle_catch(item)
-                elif item.item_type == "trash":
-                    self.on_trash_hit(item)
-                elif item.item_type == "bonus":
-                    self.on_bonus_catch(item)
-                elif item.item_type == "one_up":
-                    self.on_one_up_catch(item)
-
-                if self.lives <= 0:
-                    return
-
+                if self._handle_item_collision(item):
+                    return True
                 continue
 
             if item.is_off_screen(HEIGHT):
-                if item.item_type == "recycle":
-                    self.on_recycle_miss(item)
-                else:
-                    self.on_trash_miss(item)
+                self._handle_item_miss(item)
 
+        return False
+
+    def _handle_item_collision(self, item) -> bool:
+        if item.item_type == "recycle":
+            self.on_recycle_catch(item)
+        elif item.item_type == "trash":
+            self.on_trash_hit(item)
+        elif item.item_type == "bonus":
+            self.on_bonus_catch(item)
+        elif item.item_type == "one_up":
+            self.on_one_up_catch(item)
+
+        return self.lives <= 0
+
+    def _handle_item_miss(self, item) -> None:
+        if item.item_type == "recycle":
+            self.on_recycle_miss(item)
+            return
+
+        self.on_trash_miss(item)
+
+    def _update_floating_texts(self) -> None:
         for text in self.floating_texts[:]:
             text.update()
             if text.is_expired():
                 self.floating_texts.remove(text)
 
+    def _update_effect_timers(self) -> None:
         if self.flash_timer > 0:
             self.flash_timer -= 1
 
@@ -151,12 +192,12 @@ class PlayingState:
 
         score_text = self.font.render(f"Score: {self.score}", True, BLACK)
         lives_text = self.font.render(f"Lives: {self.lives}", True, BLACK)
-        speed_text = self.font.render(f"Speed: {self.item_speed:.1f}", True, BLACK)
+        level_text = self.font.render(f"Level: {self.level}", True, BLACK)
         combo_text = self.font.render(f"Combo: x{self.combo_multiplier} ({self.combo})", True, BLACK)
 
         surface.blit(score_text, (18, 18))
         surface.blit(lives_text, (18, 53))
-        surface.blit(speed_text, (18, 88))
+        surface.blit(level_text, (18, 88))
         surface.blit(combo_text, (18, 123))
 
     def _update_difficulty(self) -> None:
@@ -167,8 +208,27 @@ class PlayingState:
                 MIN_SPAWN_INTERVAL_FRAMES,
             )
 
-    def get_level(self) -> int:
-        return 1 + (self.frame_count // DIFFICULTY_TICK_FRAMES)
+    def start_next_level(self) -> None:
+        self.level += 1
+        self.items_spawned_this_level = 0
+        self.bonus_spawned_this_level = False
+        self.one_up_spawned_this_level = False
+
+        self.items_needed_for_next_level = int(
+            self.items_needed_for_next_level * LEVEL_ITEM_GROWTH_RATE
+        )
+
+        self.item_speed = min(
+            self.item_speed + ITEM_SPEED_STEP, MAX_ITEM_FALL_SPEED
+        )
+
+        self.spawn_interval = max(
+            self.spawn_interval - SPAWN_INTERVAL_STEP, MIN_SPAWN_INTERVAL_FRAMES
+        )
+
+        self.player.speed = min(
+            self.player.speed + PLAYER_SPEED_STEP, MAX_PLAYER_SPEED
+        )
 
     def add_floating_text(
         self,
@@ -206,7 +266,7 @@ class PlayingState:
         self.items.remove(item)
 
         if self.lives <= 0:
-            self.game.change_state("game_over", final_score=self.score)
+            self.game.change_state("game_over", final_score=self.score, final_level=self.level)
 
     def on_recycle_miss(self, item) -> None:
         self.score += MISS_RECYCLE_SCORE

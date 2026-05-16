@@ -4,30 +4,43 @@ A fast-paced arcade game built with Python and Pygame. Move a recycling truck le
 
 ## Gameplay
 
-- Catch **recyclable items** to earn points
-- Catching **trash** costs you a life and docks points
-- **Missing a recyclable** applies a small score penalty
-- Every `300` frames item speed increases and spawn intervals shrink
-- The run ends when you run out of lives
+- Start from a splash screen, then enter the title screen and launch a run.
+- Catch **recycle** items to build score and combo streaks.
+- Hitting **trash** breaks combo, costs points, and removes one life.
+- Missing a recycle item applies a score penalty.
+- Levels increase as you survive longer, and difficulty ramps up with each level.
+- Bonus and one-up pickups can appear during a level.
+- The run ends when lives reach zero, then you can restart, return to title, or quit.
 
 ## Controls
 
 | Key | Action |
-|-----|--------|
+| --- | --- |
+| Any key / mouse click | Continue from splash to title |
 | `←` / `→` | Move truck |
 | `Enter` / `Space` | Start game (title screen) |
+| `Esc` | Quit game (title screen) |
 | `Esc` | Quit to game over (during play) |
 | `R` | Restart (game over screen) |
 | `T` | Return to title (game over screen) |
 | `Esc` | Quit game (game over screen) |
 
+If you set a new high score, type 3 initials, use `Backspace` to edit, then press `Enter` to save.
+
 ## Scoring
 
 | Event | Points |
-|-------|--------|
+| --- | --- |
 | Recyclable caught | +10 |
 | Recyclable missed | −2 |
 | Trash caught | −5 and −1 life |
+| Bonus caught | +20 |
+| One-up caught | +1 life |
+
+Combo multiplier:
+
+- 5+ combo: x2 recycle points
+- 10+ combo: x3 recycle points
 
 Starting lives: **3**
 
@@ -72,7 +85,10 @@ tests/                       # Test suite (in progress)
 ```bash
 # 1. Create and activate a virtual environment
 python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
+# Windows (PowerShell)
+.venv\Scripts\Activate.ps1
+# macOS/Linux
+# source .venv/bin/activate
 
 # 2. Install dependencies
 pip install -r requirements.txt
@@ -87,6 +103,15 @@ python src/main.py
 - **Centralized constants** — all tuning values (speeds, sizes, scores, colors) live in `core/constants.py` so balancing requires edits in one place.
 - **Shared fonts** — `core/fonts.py` loads all fonts once at startup and exposes them via `game.fonts[...]`; no state creates its own font objects.
 - **Entity / system split** — entities own their own rendering and physics; systems handle cross-cutting concerns like spawning, collision, and scoring.
+
+## Diagnostics
+
+Full workspace scan status:
+
+- Runtime crash fixed: game-over state now receives final level correctly.
+- Current remaining warning in `src/states/playing.py`: cognitive-complexity warning in `PlayingState.update`.
+- Current remaining warnings in `src/states/title_screen.py`: empty `handle_input` and `update` method warnings.
+- Current remaining warnings in `src/states/splash.py`: empty `handle_input` and `update` method warnings.
 
 ## Author
 
